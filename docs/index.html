@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Golf Trainer — Swing Telemetry &amp; Tour Coach</title>
+  <meta name="theme-color" content="#07120e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Golf Trainer" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="course-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" id="brandBtn">
+      <span class="brand-flag" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+          <path d="M6 21V4" stroke="#f4f7f5" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 4.5L18 8.5L6 12.5Z" fill="#f4c430"/>
+          <circle cx="15" cy="19" r="2.6" fill="#19d68c"/>
+        </svg>
+      </span>
+      <span class="brand-text">GOLF TRAINER <small>PRO LAB</small></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-gold btn-sm" id="installAppBtn" style="display:none;">Install</button>
+      <button class="btn btn-ghost btn-sm" id="newUploadBtn" style="display:none;">+ New Clip</button>
+      <button class="btn btn-gold btn-sm" id="authOpenBtn">Sign In</button>
+      <button class="profile-chip" id="profileChipBtn" style="display:none;">
+        <span class="avatar-dot" id="navAvatar">I</span>
+        <span id="navName">Golfer</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- UPLOAD / HOME VIEW -->
+    <section id="uploadView" class="view">
+      <div class="hero-banner">
+        <svg class="hero-scene" viewBox="0 0 600 175" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="fairwayGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#174c34" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#0a1f16" stop-opacity="0.98"/>
+            </linearGradient>
+            <linearGradient id="tracerGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#19d68c" stop-opacity="0.1"/>
+              <stop offset="50%" stop-color="#3fd4ff" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#f4c430" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <!-- Distant rolling hills & fairway -->
+          <path d="M0 135 Q150 96 310 122 T600 108 L600 175 L0 175 Z" fill="#0f3424" opacity="0.75"/>
+          <path d="M0 148 Q210 112 400 136 T600 126 L600 175 L0 175 Z" fill="url(#fairwayGrad)"/>
+          <!-- Putting green ellipse -->
+          <ellipse cx="486" cy="134" rx="74" ry="15" fill="#1b5e3f" opacity="0.9"/>
+          <!-- Flagstick & waving pennant -->
+          <line x1="496" y1="62" x2="496" y2="134" stroke="#f4f7f5" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="flag-wave" d="M496 63 L532 74 L496 86 Z" fill="#f4c430"/>
+          <circle cx="496" cy="134" r="3.5" fill="#07120e"/>
+          <!-- Animated ball tracer arc -->
+          <path class="tracer-glow" d="M62 152 Q265 -14 486 128" fill="none" stroke="url(#tracerGrad)" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+          <path class="tracer-line" d="M62 152 Q265 -14 486 128" fill="none" stroke="url(#tracerGrad)" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Golf ball on tee -->
+          <line x1="62" y1="154" x2="62" y2="164" stroke="#f4c430" stroke-width="2"/>
+          <circle class="tee-ball" cx="62" cy="150" r="5.5" fill="#ffffff"/>
+        </svg>
+
+        <div class="hero-content">
+          <div class="live-pill"><span class="pulse-dot"></span> AI SWING LAUNCH MONITOR</div>
+          <h1>Dial In Every Swing</h1>
+          <p>Drop in a phone clip from the range for live skeleton tracking, club path tracer, pro benchmarks, and a 1080×1350 broadcast MP4.</p>
+          <div class="hero-tags">
+            <span>Pose Skeleton</span>
+            <span>Club Path</span>
+            <span>3:1 Tempo</span>
+            <span>Pro Match</span>
+            <span>Session Score</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOLFER PROFILE / LOGIN BAR -->
+      <div id="guestProfileBanner" class="card profile-banner">
+        <div>
+          <div class="eyebrow gold-txt">INDIVIDUAL GOLFER PROFILES</div>
+          <div class="profile-banner-title">Save your height, handedness &amp; swing history</div>
+        </div>
+        <div class="profile-banner-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="bannerSignupBtn">Create Profile</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="bannerLoginBtn">Sign In</button>
+        </div>
+      </div>
+
+      <div id="memberProfileCard" class="card member-card" style="display:none;">
+        <div class="member-left">
+          <div class="member-avatar" id="memberAvatar">G</div>
+          <div>
+            <div class="member-name-row">
+              <strong id="memberName">Golfer</strong>
+              <span class="hcp-badge" id="memberHcp" style="display:none;"></span>
+            </div>
+            <div class="muted" id="memberMeta">@golfer • 5'10" • Right-handed</div>
+          </div>
+        </div>
+        <div class="member-stats">
+          <div><strong id="statSessions" class="cyan">0</strong><span>Sessions</span></div>
+          <div><strong id="statSwings" class="lime">0</strong><span>Swings</span></div>
+          <div><strong id="statAvg" class="gold">--</strong><span>Avg Score</span></div>
+          <button type="button" class="btn btn-ghost btn-xs" id="editProfileBtn">Settings</button>
+        </div>
+      </div>
+
+      <form id="uploadForm" class="card upload-card">
+        <label class="dropzone" for="videoInput" id="dropzone">
+          <input type="file" id="videoInput" name="file" accept="video/*" hidden />
+          <input type="file" id="recordInput" accept="video/*" capture="environment" hidden />
+          <div class="tee-ring">
+            <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+              <circle cx="20" cy="17" r="10" fill="#f4f7f5"/>
+              <circle cx="17" cy="14" r="1.2" fill="#9fb5a9"/>
+              <circle cx="22" cy="13" r="1.2" fill="#9fb5a9"/>
+              <circle cx="20" cy="18" r="1.2" fill="#9fb5a9"/>
+              <circle cx="24" cy="18" r="1.2" fill="#9fb5a9"/>
+              <circle cx="16" cy="20" r="1.2" fill="#9fb5a9"/>
+              <path d="M16 28H24L20.8 31V36H19.2V31L16 28Z" fill="#f4c430"/>
+            </svg>
+          </div>
+          <div class="dropzone-title" id="fileLabel">Tap to choose a golf swing video</div>
+          <div class="dropzone-sub">MP4, MOV, or WebM • Single swing or full range bucket</div>
+        </label>
+
+        <div class="record-row">
+          <label for="recordInput" class="btn btn-gold btn-record">📹 Record Swing Now</label>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Golfer Profile</label>
+            <div class="seg-control" id="genderSeg">
+              <button type="button" class="seg active" data-val="male">Male (PGA)</button>
+              <button type="button" class="seg" data-val="female">Female (LPGA)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Golfer Height</label>
+            <div class="height-row">
+              <div class="height-imperial" id="heightImperial">
+                <input type="number" id="heightFt" min="4" max="7" value="5" inputmode="numeric" />
+                <span>ft</span>
+                <input type="number" id="heightIn" min="0" max="11" value="10" inputmode="numeric" />
+                <span>in</span>
+              </div>
+              <div class="height-metric" id="heightMetric" style="display:none;">
+                <input type="number" id="heightCm" min="120" max="220" value="178" inputmode="numeric" />
+                <span>cm</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs" id="unitToggle">cm</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Handedness</label>
+            <div class="seg-control" id="handednessSeg">
+              <button type="button" class="seg active" data-val="right">Right</button>
+              <button type="button" class="seg" data-val="left">Left</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Camera View</label>
+            <div class="seg-control" id="cameraSeg">
+              <button type="button" class="seg active" data-val="auto">Auto</button>
+              <button type="button" class="seg" data-val="dtl">Down-the-Line</button>
+              <button type="button" class="seg" data-val="face_on">Face-On</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="btn btn-primary" id="analyzeBtn" disabled>Analyze Swing</button>
+          <button type="button" class="btn btn-secondary" id="demoBtn">⛳ Try 3-Swing Range Demo</button>
+        </div>
+      </form>
+
+      <section id="recentSection" class="card" style="display:none;">
+        <div class="section-head">
+          <h2>Clubhouse Sessions</h2>
+        </div>
+        <div id="recentList" class="recent-list"></div>
+      </section>
+    </section>
+
+    <!-- PROGRESS VIEW -->
+    <section id="progressView" class="view card progress-card" style="display:none;">
+      <div class="golf-loader" aria-hidden="true">
+        <div class="loader-ring"></div>
+        <div class="loader-ball"></div>
+      </div>
+      <h2 id="progressTitle">Reading your swing...</h2>
+      <p id="progressMsg" class="muted">Starting tracking pipeline...</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width: 5%"></div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="dashboardView" class="view" style="display:none;">
+      <div class="dash-header">
+        <div>
+          <h2 id="sessionTitle">Range Session</h2>
+          <div class="meta-chips" id="metaChips"></div>
+        </div>
+      </div>
+
+      <!-- Multi-swing selector -->
+      <div id="swingSelector" class="swing-selector" style="display:none;"></div>
+
+      <!-- Main Tabs -->
+      <div class="tabs tabs-5" id="dashTabs">
+        <button class="tab active" data-tab="telemetry">Telemetry</button>
+        <button class="tab" data-tab="coach">Coach</button>
+        <button class="tab" data-tab="training">Training</button>
+        <button class="tab" data-tab="session">Scorecard</button>
+        <button class="tab" data-tab="frames">Frames</button>
+      </div>
+
+      <!-- TAB 1: TELEMETRY -->
+      <div class="tab-pane active" id="tab-telemetry">
+        <div class="telemetry-layout">
+          <!-- Left: Interactive Video + Skeleton Canvas -->
+          <div class="player-col card">
+            <div class="video-stage" id="videoStage">
+              <video id="swingVideo" playsinline muted preload="auto"></video>
+              <canvas id="demoStageCanvas" width="540" height="960" style="display:none; width:100%; max-height:70vh; object-fit:contain;"></canvas>
+              <canvas id="overlayCanvas"></canvas>
+              <div class="phase-float" id="phaseFloat">ADDRESS</div>
+            </div>
+
+            <div class="player-controls">
+              <div class="scrub-row">
+                <button class="btn btn-primary btn-sm" id="playPauseBtn">Play</button>
+                <input type="range" id="frameScrubber" min="0" max="100" value="0" />
+                <span class="frame-counter" id="frameCounter">0 / 0</span>
+              </div>
+
+              <div class="ctrl-row">
+                <div class="pill-group" id="speedGroup">
+                  <button class="pill" data-speed="0.25">0.25×</button>
+                  <button class="pill active" data-speed="0.5">0.5×</button>
+                  <button class="pill" data-speed="1">1×</button>
+                </div>
+                <div class="pill-group" id="jumpGroup">
+                  <button class="pill" data-jump="address">Addr</button>
+                  <button class="pill" data-jump="top">Top</button>
+                  <button class="pill" data-jump="impact">Impact</button>
+                  <button class="pill" data-jump="finish">Finish</button>
+                </div>
+              </div>
+
+              <div class="ctrl-row">
+                <label class="toggle"><input type="checkbox" id="togSkeleton" checked /> Skeleton</label>
+                <label class="toggle"><input type="checkbox" id="togPath" checked /> Club Path</label>
+                <label class="toggle"><input type="checkbox" id="togRef" checked /> Posture &amp; Walls</label>
+                <div class="step-btns">
+                  <button class="btn btn-ghost btn-xs" id="prevFrameBtn">◀</button>
+                  <button class="btn btn-ghost btn-xs" id="nextFrameBtn">▶</button>
+                </div>
+              </div>
+
+              <div class="overlay-legend">
+                <span><i class="leg-dot" style="background:#b8ff42"></i>Body</span>
+                <span><i class="leg-dot" style="background:#3fd4ff"></i>Spine &amp; Club</span>
+                <span><i class="leg-dot" style="background:#ff5ea8"></i>Addr Spine &amp; Plane</span>
+                <span><i class="leg-dot" style="background:#f4c430"></i>Pelvis Wall &amp; Head</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Dark Broadcast Telemetry HUD -->
+          <div class="hud-col card">
+            <div class="phase-pills" id="phasePills">
+              <span data-phase="address">address</span>
+              <span data-phase="backswing">backswing</span>
+              <span data-phase="downswing">downswing</span>
+              <span data-phase="follow">follow</span>
+            </div>
+
+            <div class="spark-block">
+              <div class="spark-label">
+                <span>Pelvis toward ball (% of height)</span>
+                <strong id="sparkPelvisVal" class="cyan">+0.0%</strong>
+              </div>
+              <canvas id="pelvisChart" width="380" height="72"></canvas>
+            </div>
+
+            <div class="spark-block">
+              <div class="spark-label">
+                <span>Head rise (% of height)</span>
+                <strong id="sparkHeadVal" class="lime">+0.0%</strong>
+              </div>
+              <canvas id="headChart" width="380" height="72"></canvas>
+            </div>
+
+            <div class="hud-section">
+              <h3>Live</h3>
+              <div class="live-grid">
+                <div class="live-row"><span><em class="badge-num">1</em> Spine forward bend</span><strong id="mSpine" class="lime">--</strong></div>
+                <div class="live-row"><span><em class="badge-num">2</em> Lead knee</span><strong id="mLeadKnee" class="lime">--</strong></div>
+                <div class="live-row"><span><em class="badge-num">3</em> Trail knee</span><strong id="mTrailKnee" class="lime">--</strong></div>
+                <div class="live-row"><span><em class="badge-num">4</em> Head rise</span><strong id="mHeadRise" class="lime">--</strong></div>
+                <div class="live-row"><span>Pelvis toward ball</span><strong id="mPelvis" class="cyan">--</strong></div>
+                <div class="live-row"><span>Hands above hips</span><strong id="mHands">--</strong></div>
+              </div>
+            </div>
+
+            <div class="hud-section">
+              <div class="pos-header">
+                <h3>Positions</h3>
+                <div class="pos-cols"><span>addr</span><span>top</span><span>impact</span></div>
+              </div>
+              <div id="positionsTable" class="pos-table"></div>
+            </div>
+
+            <div class="hud-section tempo-row">
+              <h3>Tempo</h3>
+              <strong id="mTempo" class="gold">--</strong>
+            </div>
+
+            <div class="hud-section">
+              <h3>Pin-High Checks</h3>
+              <div id="checksList" class="checks-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export 1080x1350 MP4 Card -->
+        <div class="card export-card">
+          <div class="export-head">
+            <div>
+              <h3>1080×1350 Broadcast Coach MP4</h3>
+              <p class="muted">Share-ready video with skeleton, glowing club tracer, live dark HUD, and swing grade flashes.</p>
+            </div>
+            <button class="btn btn-gold" id="exportMp4Btn">Export Coach MP4</button>
+          </div>
+          <div id="exportProgressWrap" style="display:none; margin-top:12px;">
+            <div class="progress-bar-wrap"><div class="progress-bar" id="exportProgressBar" style="width:2%"></div></div>
+            <p class="muted" id="exportProgressMsg" style="margin-top:6px; font-size:13px;">Rendering...</p>
+          </div>
+          <div id="exportResultWrap" style="display:none; margin-top:14px;">
+            <video id="coachMp4Preview" controls playsinline class="coach-preview"></video>
+            <div class="action-row" style="margin-top:10px;">
+              <a id="downloadMp4Link" class="btn btn-primary" download="golf_coach_1080x1350.mp4">Download MP4</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TOUR COACH -->
+      <div class="tab-pane" id="tab-coach">
+        <div class="coach-top-grid">
+          <div class="card score-card">
+            <div class="score-ring" id="scoreRing">
+              <span id="coachScoreNum">--</span>
+              <small id="coachGrade">--</small>
+            </div>
+            <div class="pro-match">
+              <div class="eyebrow gold-txt">CLOSEST TOUR STYLE</div>
+              <h3 id="proMatchName">--</h3>
+              <p id="proMatchWhy" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="card coaching-card">
+            <div class="eyebrow green-txt">2 STRONG POINTS</div>
+            <ul id="strongPointsList" class="coach-list"></ul>
+            <div class="eyebrow gold-txt" style="margin-top:14px;">1 FIX THAT HELPS MOST</div>
+            <p id="topFixText" class="top-fix"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 id="benchTableTitle">You vs Amateur vs Tour Pro</h3>
+          <div class="table-wrap">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Yours</th>
+                  <th id="thAmateur">Avg Amateur</th>
+                  <th id="thPro">Tour Pro</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="benchTableBody"></tbody>
+            </table>
+          </div>
+          <div id="sourcesNote" class="sources-note"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: EXPLICIT IMPROVEMENTS & TRAINING ROUTINE -->
+      <div class="tab-pane" id="tab-training">
+        <div class="card training-hero">
+          <div class="training-hero-head">
+            <div>
+              <div class="eyebrow gold-txt">PERSONALIZED RANGE ROUTINE</div>
+              <h3 id="routineTitle">20-Minute Focused Practice Plan</h3>
+              <p class="muted" id="routineSubtitle">Tick off each prompt as you work through your bucket.</p>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" id="copyRoutineBtn">Copy Prompts</button>
+          </div>
+          <div id="routineBlocks" class="routine-blocks"></div>
+        </div>
+
+        <div class="section-head" style="margin: 14px 0 8px;">
+          <h3 style="font-size:15px;">Explicit Ways to Improve</h3>
+        </div>
+        <div id="improvementCards" class="improvement-cards"></div>
+      </div>
+
+      <!-- TAB 4: SESSION SCORECARD -->
+      <div class="tab-pane" id="tab-session">
+        <div class="stat-grid" id="sessionStatGrid"></div>
+
+        <div class="card" id="bestWorstCard">
+          <div class="eyebrow cyan-txt">BEST VS WORST SWING</div>
+          <p id="bestWorstText"></p>
+        </div>
+
+        <div class="card" id="driftCard" style="display:none;">
+          <div class="eyebrow lime-txt" id="driftTitle">FATIGUE &amp; FORM DRIFT</div>
+          <p id="driftVerdict" class="top-fix"></p>
+          <div class="drift-metrics" id="driftMetrics"></div>
+        </div>
+
+        <div class="card">
+          <h3>Range Scorecard</h3>
+          <div class="table-wrap">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Grade</th>
+                  <th>Score</th>
+                  <th>Spine Shift</th>
+                  <th>Pelvis Ext</th>
+                  <th>Head Move</th>
+                  <th>Tempo</th>
+                </tr>
+              </thead>
+              <tbody id="sessionTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: VERIFICATION FRAMES -->
+      <div class="tab-pane" id="tab-frames">
+        <div class="card">
+          <h3>Tracking Verification Frames</h3>
+          <p class="muted" style="margin-bottom:14px;">Address, Top, and Impact stills with body lines, joint markers, club tracer, and ball ring.</p>
+          <div id="checkFramesGrid" class="frames-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL (Sign In / Create Profile) -->
+  <div id="authModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Golfer Sign In</h3>
+        <button type="button" class="modal-close" id="authCloseBtn">✕</button>
+      </div>
+      <div class="seg-control" id="authModeSeg" style="margin-bottom:14px;">
+        <button type="button" class="seg active" data-mode="login">Sign In</button>
+        <button type="button" class="seg" data-mode="register">Create Profile</button>
+      </div>
+      <form id="authForm" class="modal-form">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="authUsername" placeholder="e.g. ian" autocomplete="username" required />
+        </div>
+        <div class="field" id="authDisplayNameWrap" style="display:none;">
+          <label>Display Name</label>
+          <input type="text" id="authDisplayName" placeholder="e.g. Ian" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="authPassword" placeholder="At least 8 characters" autocomplete="current-password" required />
+        </div>
+        <div id="authRegisterExtras" style="display:none;">
+          <div class="field">
+            <label>Profile Type</label>
+            <div class="seg-control" id="regGenderSeg">
+              <button type="button" class="seg active" data-val="male">Male (PGA)</button>
+              <button type="button" class="seg" data-val="female">Female (LPGA)</button>
+            </div>
+          </div>
+          <div class="modal-row-2">
+            <div class="field">
+              <label>Height (ft / in)</label>
+              <div class="height-imperial">
+                <input type="number" id="regFt" min="4" max="7" value="5" inputmode="numeric" />
+                <span>ft</span>
+                <input type="number" id="regIn" min="0" max="11" value="10" inputmode="numeric" />
+                <span>in</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Handicap (optional)</label>
+              <input type="text" id="regHandicap" placeholder="e.g. 14 or Beginner" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Handedness</label>
+            <div class="seg-control" id="regHandSeg">
+              <button type="button" class="seg active" data-val="right">Right</button>
+              <button type="button" class="seg" data-val="left">Left</button>
+            </div>
+          </div>
+        </div>
+        <div id="authError" class="form-error" style="display:none;"></div>
+        <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE SETTINGS MODAL -->
+  <div id="profileModal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Golfer Profile</h3>
+        <button type="button" class="modal-close" id="profileCloseBtn">✕</button>
+      </div>
+      <form id="profileForm" class="modal-form">
+        <div class="field">
+          <label>Display Name</label>
+          <input type="text" id="profDisplayName" required />
+        </div>
+        <div class="field">
+          <label>Profile Type</label>
+          <div class="seg-control" id="profGenderSeg">
+            <button type="button" class="seg active" data-val="male">Male (PGA)</button>
+            <button type="button" class="seg" data-val="female">Female (LPGA)</button>
+          </div>
+        </div>
+        <div class="modal-row-2">
+          <div class="field">
+            <label>Height (ft / in)</label>
+            <div class="height-imperial">
+              <input type="number" id="profFt" min="4" max="7" value="5" inputmode="numeric" />
+              <span>ft</span>
+              <input type="number" id="profIn" min="0" max="11" value="10" inputmode="numeric" />
+              <span>in</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Handicap</label>
+            <input type="text" id="profHandicap" placeholder="e.g. 12" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Handedness</label>
+          <div class="seg-control" id="profHandSeg">
+            <button type="button" class="seg active" data-val="right">Right</button>
+            <button type="button" class="seg" data-val="left">Left</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Default Camera View</label>
+          <div class="seg-control" id="profCamSeg">
+            <button type="button" class="seg active" data-val="auto">Auto</button>
+            <button type="button" class="seg" data-val="dtl">DTL</button>
+            <button type="button" class="seg" data-val="face_on">Face-On</button>
+          </div>
+        </div>
+        <div id="profileMsg" class="form-ok" style="display:none;"></div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+          <button type="button" class="btn btn-danger" id="logoutBtn">Sign Out</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./engine.js"></script>
+  <script src="./tracker.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
